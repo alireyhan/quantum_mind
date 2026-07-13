@@ -190,6 +190,15 @@ POST /api/programs/enrollments/<id>/advance/ Mark day complete, advance to next
 - On session failure: full credit refund
 - Full transaction ledger in `CreditTransaction` (immutable)
 
+### Payments
+
+- **Android / Web**: Stripe (`POST /api/credits/verify-payment/`)
+- **iOS**: Apple In-App Purchase (`POST /api/credits/verify-apple-purchase/`)
+
+To enable iOS purchases, set the `apple_product_id` field on each `CreditPackage` in Django Admin and configure the matching product in App Store Connect.
+
+📱 **Mobile integration details:** See [`MOBILE_PAYMENT_INTEGRATION.md`](./MOBILE_PAYMENT_INTEGRATION.md).
+
 ---
 
 ## Adaptive AI

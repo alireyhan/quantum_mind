@@ -4,6 +4,7 @@ from .views import (
     CreditTransactionListView,
     CreditPackageListView,
     VerifyStripePaymentView,
+    VerifyApplePurchaseView,
 )
 
 urlpatterns = [
@@ -11,4 +12,5 @@ urlpatterns = [
     path('transactions/', CreditTransactionListView.as_view(), name='credit-transactions'),
     path('packages/', CreditPackageListView.as_view(), name='credit-packages'),
     path('verify-payment/', VerifyStripePaymentView.as_view(), name='credit-verify-payment'),
+    path('verify-apple-purchase/', VerifyApplePurchaseView.as_view(), name='credit-verify-apple-purchase'),
 ]

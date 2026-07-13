@@ -47,6 +47,11 @@ class CreditPackage(TimeStampedModel):
     name = models.CharField(max_length=100)
     minutes = models.PositiveIntegerField(help_text='Number of session minutes included.')
     price_cents = models.PositiveIntegerField(help_text='Price in cents (e.g. 999 = $9.99).')
+    apple_product_id = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text='Apple App Store product ID for iOS in-app purchases (e.g. com.app.credits.silver).',
+    )
     is_active = models.BooleanField(default=True)
     sort_order = models.PositiveIntegerField(default=0)
 
@@ -61,3 +66,45 @@ class CreditPackage(TimeStampedModel):
     @property
     def price_dollars(self):
         return self.price_cents / 100
+
+
+class AppleIAPTransaction(TimeStampedModel):
+    """Records verified Apple in-app purchase transactions to prevent duplicate credit grants."""
+
+    ENVIRONMENT_CHOICES = [
+        ('Sandbox', 'Sandbox'),
+        ('Production', 'Production'),
+    ]
+
+    user = models.ForeignKey(
+        'users.User',
+        on_delete=models.CASCADE,
+        related_name='apple_iap_transactions',
+    )
+    package = models.ForeignKey(
+        CreditPackage,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='apple_iap_transactions',
+    )
+    transaction_id = models.CharField(max_length=255, db_index=True)
+    original_transaction_id = models.CharField(max_length=255, db_index=True)
+    product_id = models.CharField(max_length=255)
+    quantity = models.PositiveIntegerField(default=1)
+    environment = models.CharField(max_length=20, choices=ENVIRONMENT_CHOICES)
+    receipt_data = models.TextField(blank=True, help_text='Base64 App Store receipt (stored for debugging).')
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Apple IAP Transaction'
+        verbose_name_plural = 'Apple IAP Transactions'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['original_transaction_id'],
+                name='unique_apple_original_transaction',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.user.email} — {self.product_id} ({self.environment})'

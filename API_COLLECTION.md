@@ -379,6 +379,7 @@ This document serves as the master API directory for the **Quantum Mind** backen
       "minutes": 30,
       "price_cents": 1500,
       "price_dollars": 15.00,
+      "apple_product_id": "",
       "sort_order": 1
     },
     {
@@ -387,9 +388,56 @@ This document serves as the master API directory for the **Quantum Mind** backen
       "minutes": 100,
       "price_cents": 4000,
       "price_dollars": 40.00,
+      "apple_product_id": "",
       "sort_order": 2
     }
   ]
+  ```
+
+### 4.4 Verify Stripe Payment (Android / Web)
+* **Endpoint**: `POST /credits/verify-payment/`
+* **Auth**: Protected (Bearer)
+* **Description**: Verifies a Stripe Checkout Session or PaymentIntent and adds purchased credits.
+* **Request Body**:
+  ```json
+  {
+    "stripe_session_id": "cs_test_...",
+    "package_id": 1
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "ok": true,
+    "minutes_added": 30
+  }
+  ```
+
+### 4.5 Verify Apple In-App Purchase (iOS)
+* **Endpoint**: `POST /credits/verify-apple-purchase/`
+* **Auth**: Protected (Bearer)
+* **Description**: Verifies an Apple App Store receipt and adds purchased credits. The `package_id` must have a matching `apple_product_id` configured in Django Admin.
+* **Request Body**:
+  ```json
+  {
+    "receipt_data": "MIIT8gYJKoZIhvcNAQc...",
+    "package_id": 1
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "ok": true,
+    "minutes_added": 30,
+    "product_id": "com.quantummind.credits.silver"
+  }
+  ```
+* **Error (409 Conflict — duplicate transaction)**:
+  ```json
+  {
+    "error": true,
+    "detail": "This purchase has already been credited."
+  }
   ```
 
 ---

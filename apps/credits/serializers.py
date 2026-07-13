@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import CreditTransaction, CreditPackage
+from .models import CreditTransaction, CreditPackage, AppleIAPTransaction
 
 
 class CreditTransactionSerializer(serializers.ModelSerializer):
@@ -17,7 +17,10 @@ class CreditPackageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CreditPackage
-        fields = ['id', 'name', 'minutes', 'price_cents', 'price_dollars', 'sort_order']
+        fields = [
+            'id', 'name', 'minutes', 'price_cents', 'price_dollars',
+            'apple_product_id', 'sort_order',
+        ]
 
 
 class CreditBalanceSerializer(serializers.Serializer):
@@ -31,3 +34,22 @@ class CreditBalanceSerializer(serializers.Serializer):
 class StripePaymentVerifySerializer(serializers.Serializer):
     stripe_session_id = serializers.CharField()
     package_id = serializers.IntegerField()
+
+
+class AppleReceiptVerifySerializer(serializers.Serializer):
+    receipt_data = serializers.CharField(
+        help_text='Base64-encoded Apple App Store receipt data.'
+    )
+    package_id = serializers.IntegerField(
+        help_text='Internal credit package ID being purchased.'
+    )
+
+
+class AppleIAPTransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AppleIAPTransaction
+        fields = [
+            'id', 'package_id', 'transaction_id', 'original_transaction_id',
+            'product_id', 'quantity', 'environment', 'created_at',
+        ]
+        read_only_fields = fields
