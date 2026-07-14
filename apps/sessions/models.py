@@ -85,6 +85,11 @@ class TherapySession(TimeStampedModel):
     )
     problem_category = models.CharField(max_length=50, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
+    is_hidden = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text='Hidden sessions are excluded from the user\'s session list.',
+    )
 
     class Meta:
         ordering = ['-created_at']

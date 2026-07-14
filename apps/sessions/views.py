@@ -2,8 +2,10 @@ import logging
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
 from django.db import transaction
 from django.conf import settings
+from django.shortcuts import get_object_or_404
 from .models import TherapySession
 from .serializers import (
     TherapySessionSerializer,
@@ -110,22 +112,64 @@ class SessionCreateView(generics.CreateAPIView):
 
 
 class SessionListView(generics.ListAPIView):
-    """GET /api/sessions/ — List all sessions for the current user."""
+    """GET /api/sessions/ — List sessions for the current user.
+
+    Hidden sessions are excluded by default. Pass `?include_hidden=true`
+    to include them.
+    """
     serializer_class = TherapySessionListSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         qs = TherapySession.objects.filter(user=self.request.user)
+
+        include_hidden = self.request.query_params.get('include_hidden', '').lower() in ('true', '1', 'yes')
+        if not include_hidden:
+            qs = qs.filter(is_hidden=False)
+
         status_filter = self.request.query_params.get('status')
         if status_filter:
             qs = qs.filter(status=status_filter)
+
         return qs
 
 
-class SessionDetailView(generics.RetrieveAPIView):
-    """GET /api/sessions/<id>/ — Poll session status and retrieve results."""
+class SessionDetailView(generics.RetrieveDestroyAPIView):
+    """GET /api/sessions/<id>/ — Poll session status and retrieve results.
+    DELETE /api/sessions/<id>/ — Permanently delete a session and its audio asset.
+    """
     serializer_class = TherapySessionSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         return TherapySession.objects.filter(user=self.request.user).select_related('audio_asset')
+
+
+class SessionHideView(APIView):
+    """POST /api/sessions/<id>/hide/ — Soft-hide a session from the user's list."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        session = get_object_or_404(TherapySession, pk=pk, user=request.user)
+        session.is_hidden = True
+        session.save(update_fields=['is_hidden', 'updated_at'])
+        return Response(
+            {'ok': True, 'is_hidden': True},
+            status=status.HTTP_200_OK,
+        )
+
+
+class SessionUnhideView(APIView):
+    """POST /api/sessions/<id>/unhide/ — Unhide a previously hidden session."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        session = get_object_or_404(TherapySession, pk=pk, user=request.user)
+        session.is_hidden = False
+        session.save(update_fields=['is_hidden', 'updated_at'])
+        return Response(
+            {'ok': True, 'is_hidden': False},
+            status=status.HTTP_200_OK,
+        )
+
+

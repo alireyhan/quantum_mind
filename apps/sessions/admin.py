@@ -10,10 +10,11 @@ class AudioAssetInline(admin.StackedInline):
 
 @admin.register(TherapySession)
 class TherapySessionAdmin(admin.ModelAdmin):
-    list_display = ['id', 'user', 'status', 'duration_minutes', 'credits_used', 'problem_category', 'created_at']
-    list_filter = ['status', 'problem_category']
+    list_display = ['id', 'user', 'status', 'duration_minutes', 'credits_used', 'problem_category', 'is_hidden', 'created_at']
+    list_filter = ['status', 'problem_category', 'is_hidden']
     search_fields = ['user__email', 'problem_category']
     readonly_fields = ['status', 'script_text', 'audio_url', 'created_at', 'completed_at', 'error_message']
+    list_editable = ['is_hidden']
     inlines = [AudioAssetInline]
 
 

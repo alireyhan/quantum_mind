@@ -20,13 +20,14 @@ class TherapySessionSerializer(serializers.ModelSerializer):
             'id', 'status', 'duration_minutes', 'credits_used', 'language',
             'script_text', 'script_chunks', 'audio_url',
             'audio_duration_seconds', 'techniques_used', 'problem_category', 'category',
-            'error_message', 'created_at', 'completed_at',
+            'error_message', 'created_at', 'completed_at', 'is_hidden',
             'audio_asset', 'intake_id', 'program_day_id',
         ]
         read_only_fields = [
             'id', 'status', 'credits_used', 'script_text', 'script_chunks',
             'audio_url', 'audio_duration_seconds', 'techniques_used',
             'problem_category', 'error_message', 'created_at', 'completed_at',
+            'is_hidden',
         ]
 
 
@@ -38,7 +39,7 @@ class TherapySessionListSerializer(serializers.ModelSerializer):
         model = TherapySession
         fields = [
             'id', 'status', 'duration_minutes', 'credits_used',
-            'audio_url', 'problem_category', 'category', 'created_at', 'completed_at',
+            'audio_url', 'problem_category', 'category', 'created_at', 'completed_at', 'is_hidden',
         ]
 
 
