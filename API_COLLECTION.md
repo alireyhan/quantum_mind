@@ -268,7 +268,7 @@ This document serves as the master API directory for the **Quantum Mind** backen
 ### 3.2 List User Sessions
 * **Endpoint**: `GET /sessions/`
 * **Auth**: Protected (Bearer)
-* **Description**: Returns all sessions created by the user. Supports status query filtering: `/sessions/?status=completed`.
+* **Description**: Returns sessions created by the user. Hidden sessions are excluded by default. Supports status query filtering: `/sessions/?status=completed`. Pass `?include_hidden=true` to include hidden sessions.
 * **Response (200 OK)**:
   ```json
   [
@@ -278,15 +278,16 @@ This document serves as the master API directory for the **Quantum Mind** backen
       "duration_minutes": 10,
       "problem_category": "insomnia_anxiety",
       "audio_url": "https://quantum-mind-audio-assets-production.s3.amazonaws.com/sessions/session_48.mp3",
-      "created_at": "2026-05-18T02:12:00Z"
+      "created_at": "2026-05-18T02:12:00Z",
+      "is_hidden": false
     }
   ]
   ```
 
-### 3.3 Poll Session Status / Details
-* **Endpoint**: `GET /sessions/<id>/`
+### 3.3 Poll Session Status / Details / Delete
+* **Endpoint**: `GET /sessions/<id>/` or `DELETE /sessions/<id>/`
 * **Auth**: Protected (Bearer)
-* **Description**: Retrieves full execution status, audio file endpoints, and background error details. Use this to poll generation completion.
+* **Description**: Retrieves full execution status, audio file endpoints, and background error details. Use this to poll generation completion. Send `DELETE` to permanently remove a session and its audio asset.
 * **Status Progression States**: `pending` ➔ `generating_script` ➔ `generating_audio` ➔ `completed` / `failed` (if failed, credits are automatically refunded to the user ledger).
 * **Response (200 OK — Active Processing)**:
   ```json
@@ -315,9 +316,42 @@ This document serves as the master API directory for the **Quantum Mind** backen
     "audio_url": "https://quantum-mind-audio-assets-production.s3.amazonaws.com/sessions/session_48.mp3",
     "error_message": null,
     "created_at": "2026-05-18T02:12:00Z",
+    "is_hidden": false,
     "user": 12,
     "intake": 1,
     "program_day_id": null
+  }
+  ```
+
+* **Response (200 OK — Deleted)**:
+  ```json
+  {
+    "ok": true,
+    "detail": "Session deleted."
+  }
+  ```
+
+### 3.4 Hide a Session
+* **Endpoint**: `POST /sessions/<id>/hide/`
+* **Auth**: Protected (Bearer)
+* **Description**: Soft-hides a session so it no longer appears in `GET /sessions/`. The session data is preserved.
+* **Response (200 OK)**:
+  ```json
+  {
+    "ok": true,
+    "is_hidden": true
+  }
+  ```
+
+### 3.5 Unhide a Session
+* **Endpoint**: `POST /sessions/<id>/unhide/`
+* **Auth**: Protected (Bearer)
+* **Description**: Restores a hidden session so it appears again in `GET /sessions/`.
+* **Response (200 OK)**:
+  ```json
+  {
+    "ok": true,
+    "is_hidden": false
   }
   ```
 

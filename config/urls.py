@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Apps
+    path('api/admin/', include('apps.admin_portal.urls')),
     path('api/users/', include('apps.users.urls')),
     path('api/intake/', include('apps.intake.urls')),
     path('api/sessions/', include('apps.sessions.urls')),

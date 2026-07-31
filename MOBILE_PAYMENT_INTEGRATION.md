@@ -35,11 +35,11 @@ Both platforms use the same Django backend but different verification endpoints.
 
 Configured in Django Admin at `/admin/credits/creditpackage/`:
 
-| Plan | Minutes | Price | Apple Product ID (example) |
-|------|---------|-------|----------------------------|
-| Silver | 30 | $9.99 | `com.quantummind.credits.silver` |
-| Gold | 70 | $19.99 | `com.quantummind.credits.gold` |
-| Platinum | 130 | $34.99 | `com.quantummind.credits.platinum` |
+| Plan | Minutes | Price | Apple Product ID |
+|------|---------|-------|------------------|
+| Silver | 30 | $9.99 | `org.brightypno.minutes.silver30` |
+| Gold | 70 | $19.99 | `org.brightypno.minutes.gold70` |
+| Platinum | 130 | $34.99 | `org.brightypno.minutes.platinum130` |
 
 > **Note:** Apple product IDs must be set in Django Admin for iOS purchases to work.
 
@@ -66,7 +66,7 @@ Authorization: Bearer <ACCESS_TOKEN>
     "minutes": 30,
     "price_cents": 999,
     "price_dollars": 9.99,
-    "apple_product_id": "com.quantummind.credits.silver",
+    "apple_product_id": "org.brightypno.minutes.silver30",
     "sort_order": 1
   },
   {
@@ -75,7 +75,7 @@ Authorization: Bearer <ACCESS_TOKEN>
     "minutes": 70,
     "price_cents": 1999,
     "price_dollars": 19.99,
-    "apple_product_id": "com.quantummind.credits.gold",
+    "apple_product_id": "org.brightypno.minutes.gold70",
     "sort_order": 2
   },
   {
@@ -84,7 +84,7 @@ Authorization: Bearer <ACCESS_TOKEN>
     "minutes": 130,
     "price_cents": 3499,
     "price_dollars": 34.99,
-    "apple_product_id": "com.quantummind.credits.platinum",
+    "apple_product_id": "org.brightypno.minutes.platinum130",
     "sort_order": 3
   }
 ]
@@ -195,7 +195,7 @@ func getReceiptData() -> String? {
 {
   "ok": true,
   "minutes_added": 30,
-  "product_id": "com.quantummind.credits.silver"
+  "product_id": "org.brightypno.minutes.silver30"
 }
 ```
 
@@ -206,7 +206,7 @@ Invalid or missing product in receipt:
 ```json
 {
   "error": true,
-  "detail": "No purchase found for product ID com.quantummind.credits.silver."
+  "detail": "No purchase found for product ID org.brightypno.minutes.silver30."
 }
 ```
 
@@ -258,9 +258,9 @@ Authorization: Bearer <ACCESS_TOKEN>
 1. Open [App Store Connect](https://appstoreconnect.apple.com/).
 2. Go to **Your App → Monetization → In-App Purchases**.
 3. Create 3 **Consumable** products with these exact product IDs:
-   - `com.quantummind.credits.silver`
-   - `com.quantummind.credits.gold`
-   - `com.quantummind.credits.platinum`
+   - `org.brightypno.minutes.silver30`
+   - `org.brightypno.minutes.gold70`
+   - `org.brightypno.minutes.platinum130`
 4. Set pricing and localization.
 5. Copy the product IDs into Django Admin:
    - `https://api.quantummindapp.com/admin/credits/creditpackage/`
