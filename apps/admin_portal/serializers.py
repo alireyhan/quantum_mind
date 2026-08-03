@@ -147,7 +147,7 @@ class AdminSessionRefundSerializer(serializers.Serializer):
 
 class AdminTherapySessionListSerializer(TherapySessionListSerializer):
     """Session list with user info for admin tables."""
-    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_id = serializers.IntegerField(read_only=True)
     user_email = serializers.CharField(source='user.email', read_only=True)
 
     class Meta(TherapySessionListSerializer.Meta):
@@ -156,7 +156,7 @@ class AdminTherapySessionListSerializer(TherapySessionListSerializer):
 
 class AdminTherapySessionSerializer(TherapySessionSerializer):
     """Session detail with user info for admin tables."""
-    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_id = serializers.IntegerField(read_only=True)
     user_email = serializers.CharField(source='user.email', read_only=True)
 
     class Meta(TherapySessionSerializer.Meta):
@@ -165,7 +165,7 @@ class AdminTherapySessionSerializer(TherapySessionSerializer):
 
 class AdminCreditTransactionSerializer(CreditTransactionSerializer):
     """Credit ledger entry with user info for admin tables."""
-    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_id = serializers.IntegerField(read_only=True)
     user_email = serializers.CharField(source='user.email', read_only=True)
 
     class Meta(CreditTransactionSerializer.Meta):
@@ -184,7 +184,7 @@ class AdminAssignFreeMinutesSerializer(serializers.Serializer):
 
 
 class AdminTherapeuticProfileSerializer(TherapeuticProfileSerializer):
-    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_id = serializers.IntegerField(read_only=True)
     user_email = serializers.CharField(source='user.email', read_only=True)
 
     class Meta(TherapeuticProfileSerializer.Meta):
