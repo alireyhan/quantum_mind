@@ -9,12 +9,10 @@ from django.utils import timezone
 from datetime import timedelta
 
 from apps.sessions.models import TherapySession
-from apps.sessions.serializers import TherapySessionListSerializer, TherapySessionSerializer
 from apps.intake.models import IntakeResponse
 from apps.intake.serializers import IntakeResponseListSerializer, IntakeResponseSerializer
 from apps.credits.models import CreditTransaction, CreditPackage, AppleIAPTransaction
 from apps.credits.serializers import (
-    CreditTransactionSerializer,
     CreditPackageSerializer,
     AppleIAPTransactionSerializer,
 )
@@ -34,6 +32,10 @@ from .serializers import (
     AdminGrantCreditsSerializer,
     AdminSessionRefundSerializer,
     AdminTherapeuticProfileSerializer,
+    AdminTherapySessionListSerializer,
+    AdminTherapySessionSerializer,
+    AdminCreditTransactionSerializer,
+    AdminAssignFreeMinutesSerializer,
 )
 from .services import grant_free_minutes
 
@@ -146,13 +148,38 @@ class AdminUserGrantCreditsView(APIView):
         )
 
 
+class AdminAssignFreeMinutesView(APIView):
+    """
+    POST /api/admin/free-minutes/assign/
+    Assign free minutes by email. Useful for admin quick-actions.
+    Body: {"email": "client@example.com", "minutes": 30, "reason": "support refund"}
+    """
+    permission_classes = [IsAdminUser]
+
+    def post(self, request):
+        serializer = AdminAssignFreeMinutesSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data['email']
+        minutes = serializer.validated_data['minutes']
+        reason = serializer.validated_data.get('reason', '')
+
+        user = get_object_or_404(User, email__iexact=email)
+        grant_free_minutes(user, minutes, reason, request.user)
+
+        return Response(
+            {'ok': True, 'minutes_granted': minutes, 'user_id': user.id, 'email': user.email},
+            status=status.HTTP_200_OK,
+        )
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # User-specific drill-down lists
 # ──────────────────────────────────────────────────────────────────────────────
 
 class AdminUserSessionsListView(generics.ListAPIView):
     """GET /api/admin/users/<id>/sessions/"""
-    serializer_class = TherapySessionListSerializer
+    serializer_class = AdminTherapySessionListSerializer
     permission_classes = [IsAdminUser]
 
     def get_queryset(self):
@@ -172,7 +199,7 @@ class AdminUserIntakesListView(generics.ListAPIView):
 
 class AdminUserCreditsListView(generics.ListAPIView):
     """GET /api/admin/users/<id>/credits/"""
-    serializer_class = CreditTransactionSerializer
+    serializer_class = AdminCreditTransactionSerializer
     permission_classes = [IsAdminUser]
 
     def get_queryset(self):
@@ -236,7 +263,7 @@ class AdminUserAppleIAPListView(generics.ListAPIView):
 
 class AdminSessionListView(generics.ListAPIView):
     """GET /api/admin/sessions/"""
-    serializer_class = TherapySessionListSerializer
+    serializer_class = AdminTherapySessionListSerializer
     permission_classes = [IsAdminUser]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['user__email', 'problem_category']
@@ -267,7 +294,7 @@ class AdminSessionListView(generics.ListAPIView):
 
 class AdminSessionDetailView(generics.RetrieveAPIView):
     """GET /api/admin/sessions/<id>/"""
-    serializer_class = TherapySessionSerializer
+    serializer_class = AdminTherapySessionSerializer
     permission_classes = [IsAdminUser]
     queryset = TherapySession.objects.all().select_related('user', 'audio_asset')
 
@@ -331,7 +358,7 @@ class AdminSessionRefundView(APIView):
 
 class AdminCreditTransactionListView(generics.ListAPIView):
     """GET /api/admin/credits/transactions/"""
-    serializer_class = CreditTransactionSerializer
+    serializer_class = AdminCreditTransactionSerializer
     permission_classes = [IsAdminUser]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['user__email', 'description']
@@ -367,6 +394,13 @@ class AdminCreditPackageCreateView(generics.CreateAPIView):
 
 class AdminCreditPackageUpdateView(generics.RetrieveUpdateAPIView):
     """GET/PATCH/PUT /api/admin/credits/packages/<id>/"""
+    serializer_class = CreditPackageSerializer
+    permission_classes = [IsAdminUser]
+    queryset = CreditPackage.objects.all()
+
+
+class AdminCreditPackageDeleteView(generics.DestroyAPIView):
+    """DELETE /api/admin/credits/packages/<id>/delete/"""
     serializer_class = CreditPackageSerializer
     permission_classes = [IsAdminUser]
     queryset = CreditPackage.objects.all()

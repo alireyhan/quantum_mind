@@ -9,6 +9,9 @@ urlpatterns = [
     path('users/<int:pk>/deactivate/', views.AdminUserDeactivateView.as_view(), name='admin-user-deactivate'),
     path('users/<int:pk>/grant-credits/', views.AdminUserGrantCreditsView.as_view(), name='admin-user-grant-credits'),
 
+    # Free minutes quick action
+    path('free-minutes/assign/', views.AdminAssignFreeMinutesView.as_view(), name='admin-free-minutes-assign'),
+
     # User drill-down
     path('users/<int:pk>/sessions/', views.AdminUserSessionsListView.as_view(), name='admin-user-sessions'),
     path('users/<int:pk>/intakes/', views.AdminUserIntakesListView.as_view(), name='admin-user-intakes'),
@@ -31,6 +34,7 @@ urlpatterns = [
     path('credits/packages/', views.AdminCreditPackageListView.as_view(), name='admin-credit-package-list'),
     path('credits/packages/create/', views.AdminCreditPackageCreateView.as_view(), name='admin-credit-package-create'),
     path('credits/packages/<int:pk>/', views.AdminCreditPackageUpdateView.as_view(), name='admin-credit-package-update'),
+    path('credits/packages/<int:pk>/delete/', views.AdminCreditPackageDeleteView.as_view(), name='admin-credit-package-delete'),
     path('apple-iap/', views.AdminAppleIAPListView.as_view(), name='admin-apple-iap-list'),
 
     # Intakes, Mood, Feedback

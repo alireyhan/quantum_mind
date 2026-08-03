@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 
-from apps.sessions.serializers import TherapySessionListSerializer
+from apps.sessions.serializers import TherapySessionListSerializer, TherapySessionSerializer
 from apps.intake.serializers import IntakeResponseListSerializer, IntakeResponseSerializer
 from apps.credits.serializers import CreditTransactionSerializer, AppleIAPTransactionSerializer
 from apps.feedback.serializers import (
@@ -78,7 +78,8 @@ class AdminUserDetailSerializer(serializers.ModelSerializer):
         return max(0, settings.FREE_TIER_MINUTES - obj.free_minutes_used)
 
     def get_sessions(self, obj):
-        return TherapySessionListSerializer(
+        from .serializers import AdminTherapySessionListSerializer
+        return AdminTherapySessionListSerializer(
             obj.therapy_sessions.all().order_by('-created_at'), many=True
         ).data
 
@@ -88,7 +89,8 @@ class AdminUserDetailSerializer(serializers.ModelSerializer):
         ).data
 
     def get_credit_transactions(self, obj):
-        return CreditTransactionSerializer(
+        from .serializers import AdminCreditTransactionSerializer
+        return AdminCreditTransactionSerializer(
             obj.credit_transactions.all().order_by('-created_at'), many=True
         ).data
 
@@ -141,6 +143,44 @@ class AdminGrantCreditsSerializer(serializers.Serializer):
 
 class AdminSessionRefundSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+
+class AdminTherapySessionListSerializer(TherapySessionListSerializer):
+    """Session list with user info for admin tables."""
+    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_email = serializers.CharField(source='user.email', read_only=True)
+
+    class Meta(TherapySessionListSerializer.Meta):
+        fields = TherapySessionListSerializer.Meta.fields + ['user_id', 'user_email']
+
+
+class AdminTherapySessionSerializer(TherapySessionSerializer):
+    """Session detail with user info for admin tables."""
+    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_email = serializers.CharField(source='user.email', read_only=True)
+
+    class Meta(TherapySessionSerializer.Meta):
+        fields = TherapySessionSerializer.Meta.fields + ['user_id', 'user_email']
+
+
+class AdminCreditTransactionSerializer(CreditTransactionSerializer):
+    """Credit ledger entry with user info for admin tables."""
+    user_id = serializers.IntegerField(source='user_id', read_only=True)
+    user_email = serializers.CharField(source='user.email', read_only=True)
+
+    class Meta(CreditTransactionSerializer.Meta):
+        fields = CreditTransactionSerializer.Meta.fields + ['user_id', 'user_email']
+
+
+class AdminAssignFreeMinutesSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    minutes = serializers.IntegerField(min_value=1, max_value=10000)
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+    def validate_minutes(self, value):
+        if value < 1:
+            raise serializers.ValidationError('Minutes must be at least 1.')
+        return value
 
 
 class AdminTherapeuticProfileSerializer(TherapeuticProfileSerializer):
